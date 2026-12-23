@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge CSS color tokens and add HEX fallbacks · Color Orchard</title>
+  <meta name="description" content="Compare two stylesheets by selector and condition. Choose HEX fallbacks and OKLCH, OKLab or Display P3 colors separately, then download the merged CSS.">
+  <link rel="canonical" href="https://puikinsh.github.io/color-orchard-gamut-merge/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 10Q5 11 5 1Q15 1 15 10' fill='%23287855'/%3E%3Cpath d='M17 10Q17 0 29 1Q28 11 17 10' fill='%238CC757'/%3E%3Ccircle cx='11' cy='21' r='10' fill='%23F89042'/%3E%3Ccircle cx='21' cy='21' r='10' fill='%23E54E34'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to demo</a>
+  <header>
+    <a class="brand" href="https://colororchard.com/"><span aria-hidden="true"></span>Color Orchard</a>
+    <nav aria-label="Gamut merge">
+      <a href="#install">Use in code</a>
+      <a href="https://www.npmjs.com/package/color-orchard-gamut-merge">npm</a>
+      <a href="https://github.com/puikinsh/color-orchard-gamut-merge">GitHub</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Merge CSS color tokens</h1>
+    <p class="lead">Keep your existing HEX colors for older browsers and bring in new OKLCH, OKLab or Display P3 colors. Decide separately for each theme, then download one stylesheet.</p>
+    <noscript>Enable JavaScript to compare stylesheets locally.</noscript>
+    <section aria-labelledby="input-title" class="card">
+      <div class="bar">
+        <h2 id="input-title">Your stylesheets</h2>
+        <fieldset class="switch">
+          <legend class="sr">What would you like to do?</legend>
+          <label><input type="radio" name="mode" id="merge" checked>Merge two files</label>
+          <label><input type="radio" name="mode" id="convert">Add HEX fallbacks</label>
+        </fieldset>
+      </div>
+      <div class="line examples">
+        <span>Load example</span>
+        <button data-example="brand">Brand refresh</button>
+        <button data-example="themes">Light and dark</button>
+        <button data-example="wide">Wide gamut</button>
+      </div>
+      <p class="small" id="hint"></p>
+      <div class="grid" id="editors">
+        <div id="local-box">
+          <div class="bar">
+            <label for="local">Local CSS</label>
+            <label class="file">Open file<input type="file" id="file-local" aria-label="Open local CSS file" accept=".css,text/css"></label>
+          </div>
+          <textarea id="local" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint privacy" placeholder="Paste your current stylesheet"></textarea>
+        </div>
+        <div id="incoming-box">
+          <div class="bar">
+            <label for="incoming">Incoming CSS</label>
+            <label class="file">Open file<input type="file" id="file-incoming" aria-label="Open incoming CSS file" accept=".css,text/css"></label>
+          </div>
+          <textarea id="incoming" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint privacy" placeholder="Paste the new theme"></textarea>
+        </div>
+      </div>
+      <p role="status" id="files"></p>
+      <p class="small" id="privacy">Files stay in this tab. The demo reads CSS as text. It never applies your stylesheet to this page.</p>
+      <details id="settings">
+        <summary>How to generate new fallbacks</summary>
+        <div class="grid">
+          <label>Fit colors to sRGB
+            <select id="mapping"><option value="chroma">Reduce chroma</option><option value="css">CSS gamut mapping</option></select>
+          </label>
+          <label>When to use the original
+            <select id="guard"><option value="supports">When the browser supports the syntax</option><option value="p3">On P3 displays</option></select>
+          </label>
+        </div>
+        <p class="small">These settings control generated fallbacks and guards. <code>@supports</code> tests color syntax. A P3 media query checks the display’s color range. Editing inputs or settings clears review choices.</p>
+      </details>
+    </section>
+    <div class="summary bar" id="summary">
+      <div role="status" aria-atomic="true"><strong id="status">Reading CSS…</strong><p id="counts"></p></div>
+      <a href="#review" id="jump" hidden>Review choices ↓</a>
+    </div>
+    <details id="warnings" hidden>
+      <summary id="warning-count"></summary>
+      <ul id="messages"></ul>
+    </details>
+    <section id="review" tabindex="-1" aria-labelledby="review-title" hidden>
+      <div class="bar">
+        <h2 id="review-title">Choose what to keep</h2>
+        <button id="clear" class="text">Clear choices</button>
+      </div>
+      <p>The HEX fallback works in sRGB. The original uses the newer syntax. Choose each one below or start with a bulk choice and adjust individual rows.</p>
+      <div class="bulk grid">
+        <label>All HEX fallbacks
+          <select id="bulk-fallback">
+            <option value="">Choose individually</option>
+            <option value="local">Use all local HEX</option>
+            <option value="incoming">Use all incoming HEX</option>
+          </select>
+        </label>
+        <label>All originals
+          <select id="bulk-original">
+            <option value="">Choose individually</option>
+            <option value="local">Use all local originals</option>
+            <option value="incoming">Use all incoming originals</option>
+          </select>
+        </label>
+      </div>
+      <div id="conflicts"></div>
+      <div class="bar" id="pager" hidden>
+        <button id="prev">Previous</button>
+        <span id="pages"></span>
+        <button id="next">Next</button>
+      </div>
+    </section>
+    <section id="result" tabindex="-1" aria-labelledby="result-title" class="card">
+      <div class="bar">
+        <h2 id="result-title">Output CSS</h2>
+        <div class="line">
+          <button id="copy" disabled>Copy CSS</button>
+          <button id="download" class="primary" disabled>Download CSS</button>
+        </div>
+      </div>
+      <p class="small" id="output-help"></p>
+      <p role="status" id="action"></p>
+      <textarea id="output" aria-label="Generated stylesheet" spellcheck="false" readonly hidden></textarea>
+      <p class="small" id="reuse" hidden><button class="text" id="choices">Download choices</button> to repeat this review with the same files in the CLI.</p>
+      <details id="changes" hidden>
+        <summary id="change-count"></summary>
+        <ol id="change-list"></ol>
+      </details>
+    </section>
+    <section id="install" tabindex="-1" aria-labelledby="install-title">
+      <h2 id="install-title">Use in your project</h2>
+      <p>Install the <a href="https://www.npmjs.com/package/color-orchard-gamut-merge">npm package</a> for JavaScript and the command line.</p>
+      <pre><code>npm install color-orchard-gamut-merge</code></pre>
+      <p id="command-help"></p>
+      <pre><code id="command"></code></pre>
+      <p>Read the <a href="https://github.com/puikinsh/color-orchard-gamut-merge#readme">API and CLI guide</a> or <a href="https://colororchard.com/oklch-to-hex">compare wide-gamut colors with HEX</a> in Color Orchard.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/puikinsh/color-orchard-gamut-merge/blob/main/LICENSE">MIT license</a>
+    <a href="https://github.com/puikinsh/color-orchard-gamut-merge/blob/main/demo/demo.ts">Demo source</a>
+    <a href="https://colororchard.com/">Color Orchard</a>
+  </footer>
+</body>
+</html>

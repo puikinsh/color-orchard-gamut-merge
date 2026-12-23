@@ -1,0 +1,11 @@
+:root {
+  --brand: #1155aa80;
+  --accent: color(display-p3 1 0.3 0.2 / 75%);
+}
+
+[data-theme="dark"] { --brand: #CCF6ED; }
+
+@supports (color: oklch(0% 0 0)) {
+  :root { --brand: oklab(.48 -.04 -.18 / 50%); }
+  [data-theme="dark"] { --brand: oklch(93% .07 175); }
+}

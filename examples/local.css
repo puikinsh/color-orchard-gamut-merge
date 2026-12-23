@@ -1,0 +1,12 @@
+/* Approved fallback for the light theme */
+:root {
+  --brand: #12345680;
+  --gap: 8px;
+}
+
+[data-theme="dark"] { --brand: #abdafb; }
+
+@supports (color: oklch(0% 0 0)) {
+  :root { --brand: oklch(34% .06 240 / 50%); }
+  [data-theme="dark"] { --brand: oklch(86% .08 230); }
+}

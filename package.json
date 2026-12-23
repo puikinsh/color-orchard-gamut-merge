@@ -1,0 +1,69 @@
+{
+  "name": "color-orchard-gamut-merge",
+  "version": "0.1.0",
+  "description": "Merge CSS theme colors by selector and condition. Choose HEX fallbacks and OKLCH, OKLab or Display P3 originals independently in JavaScript or the CLI.",
+  "keywords": [
+    "css",
+    "oklch",
+    "oklab",
+    "display-p3",
+    "css-variables",
+    "design-tokens",
+    "postcss",
+    "gamut-mapping",
+    "merge",
+    "color-orchard"
+  ],
+  "license": "MIT",
+  "author": "Color Orchard (https://colororchard.com)",
+  "homepage": "https://puikinsh.github.io/color-orchard-gamut-merge/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/puikinsh/color-orchard-gamut-merge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/puikinsh/color-orchard-gamut-merge/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "examples"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "color-orchard-gamut-merge": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:demo": "tsc -p demo/tsconfig.json --noEmit && esbuild demo/demo.ts --bundle --platform=browser --target=es2022 --minify --outfile=site/demo.js && node scripts/site.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:pack": "node scripts/pack.mjs",
+    "test:browser": "npm run build:demo && node scripts/browser.mjs",
+    "example": "node examples/merge.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "postcss": "^8.5.35"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
